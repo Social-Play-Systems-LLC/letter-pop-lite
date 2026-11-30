@@ -1,0 +1,22 @@
+{
+  "appId": "app-0fd0b2be-6a88-4362-9fc5-654a454707b0",
+  "name": "@local/letter-pop-lite-75de6ad9-e4d2-4363-825d-984c12f1b399",
+  "version": "1.0.4",
+  "minFirmware": "13.7.1",
+  "hostAbi": 1,
+  "entry": "entry.js",
+  "permissions": [
+    "display",
+    "speech"
+  ],
+  "optionalPermissions": [],
+  "launchNames": [],
+  "skills": [
+    "@local/letter-pop-lite-75de6ad9-e4d2-4363-825d-984c12f1b399"
+  ],
+  "plugins": [],
+  "menuEntries": [
+    "Letter Pop"
+  ],
+  "incomingPorts": []
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@be/letter-pop",
+  "version": "1.0.4",
+  "description": "Letter Pop Lite: unscramble the word by popping letter bubbles on Jibo's face.",
+  "main": "index.js",
+  "config": { "standalone": true },
+  "jibo": { "main": "index.html", "type": "asset-pack", "display-name": "letter-pop", "prompt": "Letter Pop" },
+  "engines": { "node": ">=6.0" },
+  "syncDependencies": ["jibo", "@be/be-framework"],
+  "files": ["index.html", "index.js", "screen.js", "letter-pop-game.js", "online.js", "online-config.js"]
+}

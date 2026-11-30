@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "kind": "native",
+  "name": "letter-pop-lite",
+  "files": [
+    "app.json",
+    "entry.js",
+    "game.js",
+    "screen.js",
+    "letter-pop-game.js",
+    "online.js",
+    "online-config.js"
+  ]
+}

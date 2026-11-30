@@ -1,0 +1,10 @@
+{
+    "name": "Letter Pop Lite",
+    "version": "1.0.4",
+    "supported": "3.2.0",
+    "type": "skill",
+    "themes": false,
+    "buttonColor": "#42A5F5 #0B1D3A",
+    "permissions": [],
+    "phrases": ["letter pop", "play letter pop"]
+}
