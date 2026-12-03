@@ -4,8 +4,7 @@
  *
  * OFF by default: the game ships with no keys, makes no network calls, and
  * is fully playable offline. To turn it on, paste your own Firebase web
- * config values below and set enabled to true, then rebuild the packages
- * (node scripts/build-packages.js). Get the values from the Firebase
+ * config values below and set enabled to true. Get the values from the Firebase
  * console: Project settings -> Your apps -> Web app -> firebaseConfig.
  * A web apiKey is an identifier, not a server secret, but it is still
  * yours to publish or not — that is why this file ships blank.

@@ -204,12 +204,15 @@ module.exports = function createLetterPopSkill(env) {
         if (pos >= this.puzzle.word.length) return;
         this.hintsLeft--;
         this.hintsUsed++;
-        this.score = Math.max(0, this.score - Game.HINT_COST);
         this.tray = this.puzzle.word.substring(0, pos + 1).split('');
+        this.persist();
+        if (this.tray.length === this.puzzle.word.length) {
+            this.submit();
+            return;
+        }
         this.setLabel('message', 'Hint: it starts with ' + this.puzzle.word.substring(0, pos + 1));
         this.say('Hint. It starts with ' + this.puzzle.word.charAt(pos) + '.');
         this.spawnBubbles();
-        this.persist();
         this.refreshLabels();
     }
 

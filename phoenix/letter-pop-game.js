@@ -3,8 +3,8 @@
  * Letter Pop Lite — shared game core for Jibo skills (5x1 BEam + Phoenix).
  *
  * Pure ES5 logic with no DOM, no host APIs and no dependencies, so the exact
- * same file runs on the robot (Node 6.5 / Chrome 53) and under desktop Node
- * for the tests in ../test. The word bank is embedded: the game is fully
+ * same file runs on the robot (Node 6.5 / Chrome 53) and under desktop Node.
+ * The word bank is embedded: the game is fully
  * playable offline, which matters for robots on community servers.
  */
 var LetterPopGame = (function () {
@@ -131,7 +131,7 @@ var LetterPopGame = (function () {
         }
         for (var attempt = 0; attempt < 12; attempt++) {
             shuffle(chars, random);
-            if (chars.join('').indexOf(puzzle.word) !== 0 || chars.length !== puzzle.word.length) break;
+            if (chars.join('').indexOf(puzzle.word) !== 0) break;
         }
         return chars;
     }

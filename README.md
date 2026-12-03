@@ -21,7 +21,7 @@ offline, no account needed.
 
 ## Requirements
 
-5x1 BEam 3.2.0 or newer. No permissions requested. Nothing is sent off
+5x1 BEam 3.2.1 or newer. No permissions requested. Nothing is sent off
 the robot: an optional leaderboard is included and switched off.
 
 Letter Pop Lite is a Jibo version of Letter Pop Ultimate by Social Play
