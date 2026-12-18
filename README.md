@@ -13,7 +13,9 @@ built for Jibo's screen and hardware.
    show your progress.
 4. Wrong word? The bubbles come back and you try again.
 5. **Hint** reveals the next correct letter (two per word, −5 points).
-   **Clear** starts the word over. Swipe down or tap **Exit** to leave.
+   **Clear** starts the word over. Tap **Exit** for a thank-you screen and a
+   code for SocialPlaySystems.com, then tap **Exit** again to leave.
+   Swipe down leaves right away.
 
 Each visit starts at score 0 and 0 words. Your best score and the most
 words you have solved in one visit stay on the robot. 84 words, fully

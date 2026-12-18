@@ -13,6 +13,7 @@
  */
 var timers = require('timers');
 var Game = require('./letter-pop-game');
+var drawThanks = require('./thanks');
 var Online = null;
 try { Online = require('./online'); } catch (e) { Online = null; }
 
@@ -31,6 +32,8 @@ module.exports = function createLetterPopSkill(env) {
         this.generation = 0;
         this.closing = null;
         this.leaving = false;
+        this.thanks = false;
+        this.thanksTimer = null;
         this.unlisten = [];
         this.tickTimer = null;
         this.nextTimer = null;
@@ -218,6 +221,21 @@ module.exports = function createLetterPopSkill(env) {
 
     // ----- labels -----
 
+    setPos(id, x, y) {
+        if (!this.view) return;
+        var c = this.view.getComponentById(id);
+        if (!c) return;
+        if (typeof c.setTargetPosition === 'function') {
+            c.setTargetPosition(x, y, true);
+            return;
+        }
+        if (c.targetPosition) {
+            c.targetPosition.x = x;
+            c.targetPosition.y = y;
+        }
+        if (typeof c.applyPosition === 'function') c.applyPosition();
+    }
+
     setLabel(id, text) {
         if (!this.view) return;
         var c = this.view.getComponentById(id);
@@ -239,7 +257,7 @@ module.exports = function createLetterPopSkill(env) {
         var self = this;
         this.lastTick = Date.now();
         this.tickTimer = timers.setInterval(function () {
-            if (!self.bubbleLayer || self.leaving) return;
+            if (!self.bubbleLayer || self.leaving || self.thanks) return;
             var now = Date.now();
             var dt = Math.min(0.1, (now - self.lastTick) / 1000);
             self.lastTick = now;
@@ -275,6 +293,7 @@ module.exports = function createLetterPopSkill(env) {
             return;
         }
         this.leaving = false;
+        this.thanks = false;
         this.beginVisit();
         var self = this;
         var views = jibo.face.views;
@@ -309,7 +328,7 @@ module.exports = function createLetterPopSkill(env) {
                             } else if (id === 'speak') {
                                 self.say('Unscramble this word. ' + self.puzzle.clue);
                             } else if (id === 'exit') {
-                                self.leave();
+                                self.showThanks();
                             }
                         }
                     }
@@ -337,7 +356,14 @@ module.exports = function createLetterPopSkill(env) {
                 button('clear', 'Clear', 60), caption('clearLabel', 'Clear', 60),
                 button('hint', 'Hint', 360), caption('hintLabel', 'Hint (2)', 360),
                 button('speak', 'Hear', 660), caption('speakLabel', 'Hear', 660),
-                button('exit', 'Exit', 960), caption('exitLabel', 'Exit', 960)
+                button('exit', 'Exit', 960), caption('exitLabel', 'Exit', 960),
+                { type: 'Label', id: 'logo1', text: '', position: { x: 286, y: 900 }, targetAnchor: { x: 0.5, y: 0.5 }, bounds: { width: 400, height: 48 }, style: { fontFamily: 'Proxima Nova Soft', fontSize: 34, fill: '#FFFFFF', align: 'center', fontWeight: 'bold' } },
+                { type: 'Label', id: 'logo2', text: '', position: { x: 286, y: 900 }, targetAnchor: { x: 0.5, y: 0.5 }, bounds: { width: 400, height: 48 }, style: { fontFamily: 'Proxima Nova Soft', fontSize: 34, fill: '#FFFFFF', align: 'center', fontWeight: 'bold' } },
+                { type: 'Label', id: 'thanksTitle', text: '', position: { x: 900, y: 900 }, targetAnchor: { x: 0.5, y: 0.5 }, bounds: { width: 520, height: 48 }, style: { fontFamily: 'Proxima Nova Soft', fontSize: 34, fill: '#FFFFFF', align: 'center', fontWeight: 'bold' } },
+                { type: 'Label', id: 'thanksBody', text: '', position: { x: 900, y: 900 }, targetAnchor: { x: 0.5, y: 0.5 }, bounds: { width: 520, height: 36 }, style: { fontFamily: 'Proxima Nova Soft', fontSize: 24, fill: '#E8F1FA', align: 'center', fontWeight: 'bold' } },
+                { type: 'Label', id: 'thanksUrl', text: '', position: { x: 900, y: 900 }, targetAnchor: { x: 0.5, y: 0.5 }, bounds: { width: 520, height: 36 }, style: { fontFamily: 'Proxima Nova Soft', fontSize: 26, fill: '#7FD4FF', align: 'center', fontWeight: 'bold' } },
+                { type: 'Label', id: 'thanksCopy', text: '', position: { x: 620, y: 900 }, targetAnchor: { x: 0.5, y: 0.5 }, bounds: { width: 760, height: 30 }, style: { fontFamily: 'Proxima Nova Soft', fontSize: 20, fill: '#C5D0DC', align: 'center', fontWeight: 'bold' } },
+                { type: 'Label', id: 'thanksHint', text: '', position: { x: 1090, y: 900 }, targetAnchor: { x: 0.5, y: 0.5 }, bounds: { width: 260, height: 28 }, style: { fontFamily: 'Proxima Nova Soft', fontSize: 18, fill: '#FFE082', align: 'center', fontWeight: 'bold' } }
             ]
         });
         this.view = view;
@@ -391,12 +417,67 @@ module.exports = function createLetterPopSkill(env) {
         });
     }
 
+    showThanks() {
+        if (this.thanks) {
+            this.leave();
+            return;
+        }
+        if (!this.view || this.leaving || this.closing) return;
+        this.thanks = true;
+        this.paintThanks();
+        this.fillThanks();
+        this.say('Thank you for playing.');
+        var self = this;
+        this.thanksTimer = timers.setTimeout(function () { self.leave(); }, 20000);
+    }
+
+    paintThanks() {
+        var PIXI = global.PIXI;
+        if (!PIXI || !this.view || !this.view.stage || this.thanksLayer) return;
+        var layer = new PIXI.Graphics();
+        drawThanks(layer);
+        layer.interactive = true;
+        if (PIXI.Rectangle) layer.hitArea = new PIXI.Rectangle(0, 0, 1280, 720);
+        this.view.stage.addChild(layer);
+        this.thanksLayer = layer;
+    }
+
+    fillThanks() {
+        var hide = ['score', 'clue', 'progress', 'message', 'clearLabel', 'hintLabel', 'speakLabel'];
+        var i;
+        for (i = 0; i < hide.length; i++) this.setLabel(hide[i], '');
+        this.setPos('clear', 60, 900);
+        this.setPos('clearLabel', 190, 900);
+        this.setPos('hint', 360, 900);
+        this.setPos('hintLabel', 490, 900);
+        this.setPos('speak', 660, 900);
+        this.setPos('speakLabel', 790, 900);
+        this.setLabel('logo1', 'SOCIAL PLAY');
+        this.setLabel('logo2', 'SYSTEMS');
+        this.setLabel('thanksTitle', 'Thank you for playing!');
+        this.setLabel('thanksBody', 'See more of our games at');
+        this.setLabel('thanksUrl', 'SocialPlaySystems.com');
+        this.setLabel('thanksCopy', '(c) 2026 Social Play Systems, LLC. All rights reserved.');
+        this.setLabel('thanksHint', 'Tap Exit to leave');
+        this.setPos('logo1', 286, 196);
+        this.setPos('logo2', 286, 242);
+        this.setPos('thanksTitle', 900, 118);
+        this.setPos('thanksBody', 900, 168);
+        this.setPos('thanksUrl', 900, 500);
+        this.setPos('thanksCopy', 620, 568);
+        this.setPos('thanksHint', 1090, 590);
+    }
+
     leave() {
+        if (this.thanksTimer) {
+            timers.clearTimeout(this.thanksTimer);
+            this.thanksTimer = null;
+        }
         if (!this.view || this.leaving || this.closing) return;
         this.persist();
         this.score = 0;
         this.wordsSolved = 0;
-        this.refreshLabels();
+        if (!this.thanks) this.refreshLabels();
         this.leaving = true;
         this.ready = false;
         this.exit({ noElementsOfSurprise: true });
