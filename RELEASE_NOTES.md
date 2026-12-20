@@ -1,4 +1,15 @@
-# Letter Pop Lite 1.0.6
+# Letter Pop Lite 1.0.7
+
+Letter Pop Lite is the Jibo version of Letter Pop Ultimate by Social Play Systems, LLC.
+
+## 5x1 (BEam 3.2.1 or newer)
+
+Install `letter-pop-lite.zip` from this release.
+
+- The Exit thank-you screen now stays up the same way Castle Attack does. The game buttons move away, the Social Play Systems mark and code stay on screen, and a second Exit leaves.
+- Requires BEam 3.2.1, the version this skill was tested on.
+
+## 1.0.6
 
 Letter Pop Lite is the Jibo version of Letter Pop Ultimate by Social Play Systems, LLC.
 

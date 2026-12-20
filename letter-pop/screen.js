@@ -33,7 +33,9 @@ module.exports = function createLetterPopSkill(env) {
         this.closing = null;
         this.leaving = false;
         this.thanks = false;
+        this.thanksUntil = 0;
         this.thanksTimer = null;
+        this.thanksLayer = null;
         this.unlisten = [];
         this.tickTimer = null;
         this.nextTimer = null;
@@ -103,7 +105,7 @@ module.exports = function createLetterPopSkill(env) {
 
     spawnBubbles() {
         var PIXI = global.PIXI;
-        if (!this.bubbleLayer || !PIXI) return;
+        if (this.thanks || !this.bubbleLayer || !PIXI) return;
         while (this.bubbleLayer.children.length) {
             this.bubbleLayer.removeChildAt(0);
         }
@@ -159,7 +161,7 @@ module.exports = function createLetterPopSkill(env) {
     wireBubble(holder, bubble) {
         var self = this;
         function pop() {
-            if (bubble.popped || self.solved || !self.ready) return;
+            if (bubble.popped || self.solved || !self.ready || self.thanks) return;
             bubble.popped = true;
             self.tray.push(bubble.letter);
             if (self.bubbleLayer) self.bubbleLayer.removeChild(holder);
@@ -189,7 +191,7 @@ module.exports = function createLetterPopSkill(env) {
             var self = this;
             this.nextTimer = timers.setTimeout(function () {
                 self.nextTimer = null;
-                if (!self.view || self.leaving) return;
+                if (!self.view || self.leaving || self.thanks) return;
                 self.newPuzzle(Game.nextIndex(self.puzzleIndex, Math.random));
             }, 2400);
         } else {
@@ -225,15 +227,14 @@ module.exports = function createLetterPopSkill(env) {
         if (!this.view) return;
         var c = this.view.getComponentById(id);
         if (!c) return;
-        if (typeof c.setTargetPosition === 'function') {
-            c.setTargetPosition(x, y, true);
-            return;
-        }
-        if (c.targetPosition) {
-            c.targetPosition.x = x;
-            c.targetPosition.y = y;
-        }
-        if (typeof c.applyPosition === 'function') c.applyPosition();
+        if (typeof c.setTargetPosition === 'function') c.setTargetPosition(x, y, true);
+    }
+
+    showPart(id, x, y, on) {
+        this.setPos(id, x, y);
+        if (!this.view) return;
+        var c = this.view.getComponentById(id);
+        if (c && c.display) c.display.visible = on;
     }
 
     setLabel(id, text) {
@@ -243,7 +244,7 @@ module.exports = function createLetterPopSkill(env) {
     }
 
     refreshLabels() {
-        if (!this.view || !this.puzzle) return;
+        if (this.thanks || !this.view || !this.puzzle) return;
         this.setLabel('score', 'Score ' + this.score + '   Best ' + this.best +
             '   Words ' + this.wordsSolved + '   Best words ' + this.bestWords);
         this.setLabel('clue', 'Clue: ' + this.puzzle.clue);
@@ -257,7 +258,15 @@ module.exports = function createLetterPopSkill(env) {
         var self = this;
         this.lastTick = Date.now();
         this.tickTimer = timers.setInterval(function () {
-            if (!self.bubbleLayer || self.leaving || self.thanks) return;
+            if (self.thanks) {
+                if (Date.now() >= self.thanksUntil) self.leave();
+                else {
+                    self.fillThanks();
+                    self.paintThanks();
+                }
+                return;
+            }
+            if (!self.bubbleLayer || self.leaving) return;
             var now = Date.now();
             var dt = Math.min(0.1, (now - self.lastTick) / 1000);
             self.lastTick = now;
@@ -294,6 +303,7 @@ module.exports = function createLetterPopSkill(env) {
         }
         this.leaving = false;
         this.thanks = false;
+        this.thanksLayer = null;
         this.beginVisit();
         var self = this;
         var views = jibo.face.views;
@@ -318,6 +328,7 @@ module.exports = function createLetterPopSkill(env) {
                     data: {
                         callback: function () {
                             if (!self.ready || views.currentView !== view || view.inputLocked) return;
+                            if (self.thanks && id !== 'exit') return;
                             if (id === 'clear') {
                                 self.tray = [];
                                 self.spawnBubbles();
@@ -424,8 +435,10 @@ module.exports = function createLetterPopSkill(env) {
         }
         if (!this.view || this.leaving || this.closing) return;
         this.thanks = true;
-        this.paintThanks();
+        this.thanksUntil = Date.now() + 20000;
+        if (this.bubbleLayer) this.bubbleLayer.visible = false;
         this.fillThanks();
+        this.paintThanks();
         this.say('Thank you for playing.');
         var self = this;
         this.thanksTimer = timers.setTimeout(function () { self.leave(); }, 20000);
@@ -433,25 +446,36 @@ module.exports = function createLetterPopSkill(env) {
 
     paintThanks() {
         var PIXI = global.PIXI;
-        if (!PIXI || !this.view || !this.view.stage || this.thanksLayer) return;
-        var layer = new PIXI.Graphics();
-        drawThanks(layer);
-        layer.interactive = true;
-        if (PIXI.Rectangle) layer.hitArea = new PIXI.Rectangle(0, 0, 1280, 720);
-        this.view.stage.addChild(layer);
-        this.thanksLayer = layer;
+        if (!PIXI || !this.view || !this.view.stage) return;
+        if (!this.thanksLayer) {
+            this.thanksLayer = new PIXI.Graphics();
+            this.view.stage.addChild(this.thanksLayer);
+        }
+        var g = this.thanksLayer;
+        if (typeof g.clear === 'function') g.clear();
+        if (g.lineStyle) g.lineStyle(0, 0, 0);
+        drawThanks(g);
+        if (this.view.stage.setChildIndex && this.view.stage.children) {
+            this.view.stage.setChildIndex(g, this.view.stage.children.length - 1);
+        }
     }
 
     fillThanks() {
         var hide = ['score', 'clue', 'progress', 'message', 'clearLabel', 'hintLabel', 'speakLabel'];
         var i;
-        for (i = 0; i < hide.length; i++) this.setLabel(hide[i], '');
-        this.setPos('clear', 60, 900);
-        this.setPos('clearLabel', 190, 900);
-        this.setPos('hint', 360, 900);
-        this.setPos('hintLabel', 490, 900);
-        this.setPos('speak', 660, 900);
-        this.setPos('speakLabel', 790, 900);
+        for (i = 0; i < hide.length; i++) {
+            this.setLabel(hide[i], '');
+            this.showPart(hide[i], 640, 900, false);
+        }
+        this.showPart('clear', 60, 900, false);
+        this.showPart('clearLabel', 190, 900, false);
+        this.showPart('hint', 360, 900, false);
+        this.showPart('hintLabel', 490, 900, false);
+        this.showPart('speak', 660, 900, false);
+        this.showPart('speakLabel', 790, 900, false);
+        this.showPart('exit', 960, 620, true);
+        this.showPart('exitLabel', 1090, 658, true);
+        if (this.bubbleLayer) this.bubbleLayer.visible = false;
         this.setLabel('logo1', 'SOCIAL PLAY');
         this.setLabel('logo2', 'SYSTEMS');
         this.setLabel('thanksTitle', 'Thank you for playing!');
@@ -459,13 +483,13 @@ module.exports = function createLetterPopSkill(env) {
         this.setLabel('thanksUrl', 'SocialPlaySystems.com');
         this.setLabel('thanksCopy', '(c) 2026 Social Play Systems, LLC. All rights reserved.');
         this.setLabel('thanksHint', 'Tap Exit to leave');
-        this.setPos('logo1', 286, 196);
-        this.setPos('logo2', 286, 242);
-        this.setPos('thanksTitle', 900, 118);
-        this.setPos('thanksBody', 900, 168);
-        this.setPos('thanksUrl', 900, 500);
-        this.setPos('thanksCopy', 620, 568);
-        this.setPos('thanksHint', 1090, 590);
+        this.showPart('logo1', 286, 196, true);
+        this.showPart('logo2', 286, 242, true);
+        this.showPart('thanksTitle', 900, 118, true);
+        this.showPart('thanksBody', 900, 168, true);
+        this.showPart('thanksUrl', 900, 500, true);
+        this.showPart('thanksCopy', 620, 568, true);
+        this.showPart('thanksHint', 1090, 590, true);
     }
 
     leave() {
@@ -495,6 +519,7 @@ module.exports = function createLetterPopSkill(env) {
         this.generation++;
         this.stopTick();
         this.unlisten.splice(0).forEach(function (off) { off(); });
+        this.thanksLayer = null;
 
         var silence = (env.stopSpeech ? env.stopSpeech(this) : null) || Promise.resolve();
         this.closing = silence.then(function () {
@@ -529,6 +554,7 @@ module.exports = function createLetterPopSkill(env) {
             self.view = null;
             self.bubbleLayer = null;
             self.bubbles = [];
+            self.thanksLayer = null;
             self.closing = null;
             if (env.releaseFocus) env.releaseFocus();
         });
