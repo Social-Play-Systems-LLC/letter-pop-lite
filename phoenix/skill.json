@@ -9,6 +9,7 @@
     "screen.js",
     "letter-pop-game.js",
     "online.js",
-    "online-config.js"
+    "online-config.js",
+    "thanks.js"
   ]
 }

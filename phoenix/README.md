@@ -2,15 +2,18 @@
 
 Unscramble the word by popping letter bubbles on Jibo's face. Jibo reads
 the clue aloud, you tap the floating bubbles in order, and he cheers and
-spells the word when you get it right. Swipe down or touch Jibo's head to
-close. Like every skill, it runs with full access. Each visit starts at
-score 0; best score and best words are saved in the app's own data folder.
+spells the word when you get it right. Tap **Exit** for a thank-you screen
+with the Social Play Systems mark and a code for SocialPlaySystems.com,
+then tap **Exit** again to leave. Swipe down leaves right away. Like
+every skill, it runs with full access. Each visit starts at score 0; best
+score and best words are saved in the app's own data folder.
 No network is used. An optional leaderboard in `online-config.js` ships
 switched off, with no keys and no requests.
 
 This is a Phoenix skill-kit project, scaffolded with the official kit's
-touch-ui starter. `screen.js`, `letter-pop-game.js`, and `online*.js` are
-the same game as the 5x1 skill in `letter-pop/`.
+touch-ui starter. `screen.js`, `thanks.js`, `letter-pop-game.js`, and `online*.js` are
+the same game as the 5x1 skill in `letter-pop/`, including the Exit
+thank-you screen.
 
 From the skill kit folder (the unzipped download or a Phoenix checkout),
 with this folder as the project:

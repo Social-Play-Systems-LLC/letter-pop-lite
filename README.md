@@ -31,7 +31,8 @@ Systems, LLC. It is not made by Jibo Inc. or 5x1.
 
 ## Phoenix
 
-The same game is in the `phoenix/` folder for Jibo robots running Phoenix.
+The same game, including the Exit thank-you screen, is in the `phoenix/`
+folder for Jibo robots running Phoenix.
 Phoenix does not accept this kind of skill in its Skill Store, so it is
 installed on the robot with the official skill kit rather than from a
 store. See `phoenix/README.md`.
